@@ -16,7 +16,7 @@ Relative paths resolve from the config's folder. Keep the config, captures and c
     "fonts": {
       "display": "../assets/fonts/Brand-ExtraBold.ttf",          // headlines
       "body": "../assets/fonts/Text-Regular.ttf",                // sub-lines
-      "body_bold": "../assets/fonts/Text-Medium.ttf",            // bullets, sheet labels
+      "body_bold": "../assets/fonts/Text-Medium.ttf",            // fallback for display and label
       "label": "../assets/fonts/Text-Bold.ttf",                  // eyebrows
       "status": "/path/Roboto-Medium.ttf"                        // optional: status-bar clock
       // variable font: {"path": "Inter.ttf", "axes": {"wght": 800}}; collection: {"path": "x.ttc", "index": 1}
@@ -142,7 +142,6 @@ out/
 | Accent words and eyebrows | `accent` (nudged to 3:1 contrast) | `highlight` (default cream) |
 | Headline text | `text` | `text` |
 | Sub-lines | `muted` | `muted` |
-| Check circles | `check` | `check` |
 
 ## Themes
 

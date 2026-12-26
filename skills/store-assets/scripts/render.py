@@ -40,6 +40,13 @@ def slide_applies(slide: dict, target_id: str, spec: dict) -> bool:
     return target_id in only or spec["store"] in only or spec.get("device") in only
 
 
+def slides_for(cfg: dict, target_id: str, spec: dict):
+    """(position, id, slide) for each slide this target renders. Two slides may share an id when `only` splits them."""
+    applies = [s for s in cfg["slides"] if slide_applies(s, target_id, spec)]
+    for n, slide in enumerate(applies, 1):
+        yield n, slide.get("id") or f"{n:02d}", slide
+
+
 def save(img: Image.Image, path: Path, fmt: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     img = img.convert("RGB")  # stores reject alpha on screenshots and banners
@@ -58,12 +65,7 @@ def render_target(project: Project, target_id: str, spec: dict, locale: str, out
     store_dir = out / spec["store"] / locale
     W, H = spec["size"]
     if spec["kind"] == "screenshots":
-        n = 0
-        for slide in project.cfg["slides"]:
-            if not slide_applies(slide, target_id, spec):
-                continue
-            n += 1
-            sid = slide.get("id") or f"{n:02d}"
+        for n, sid, slide in slides_for(project.cfg, target_id, spec):
             if slide_filter and sid not in slide_filter:
                 continue
             lname = slide.get("layout", "feature")
@@ -237,7 +239,8 @@ def alt_text(project: Project, locale: str, manifest: list, out: Path) -> Path |
     """Play asks for alt text (<=140 chars) per image. Writes slide.alt, or a TODO draft to finish by hand."""
     import re
 
-    slides = {s.get("id"): s for s in project.cfg["slides"]}
+    slides = {(tid, sid): s for tid, spec in project.specs["targets"].items() if spec["kind"] == "screenshots"
+              for _, sid, s in slides_for(project.cfg, tid, spec)}
     lines = [f"# Alt text · {locale}", "",
              "Play Console asks for one per image (140 characters max, describe what is shown, no 'image of').",
              "Set `alt` on a slide in config.json to fill these in; TODO lines are drafts.", ""]
@@ -252,9 +255,9 @@ def alt_text(project: Project, locale: str, manifest: list, out: Path) -> Path |
             head = re.sub(r"[*\n]+", " ", ctx_text(b.get("headline")) or "")
             text = ctx_text(b.get("alt")) or f"TODO: feature graphic — {head}"
         else:
-            s = slides.get(m.get("slide")) or {}
+            s = slides.get((m["target"], m.get("slide"))) or {}
             head = re.sub(r"\s+", " ", (ctx_text(s.get("headline")) or "").replace("*", "").replace("\n", " "))
-            shown = s.get("capture") or ", ".join(s.get("captures") or []) or "app icon and feature list"
+            shown = s.get("capture") or ", ".join(s.get("captures") or []) or "app"
             text = ctx_text(s.get("alt")) or f"TODO: {shown} screen — {head}"
         flag = "  ⚠ over 140" if len(text) > 140 else ""
         lines.append(f"- `{m['path']}`: {text}{flag}")
