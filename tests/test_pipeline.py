@@ -160,6 +160,26 @@ class Icons(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class AltText(unittest.TestCase):
+    def test_alt_text_follows_the_slide_each_target_rendered(self):
+        """Slides that share an id through `only`, and slides with no id, each keep their own alt text."""
+        tmp = Path(tempfile.mkdtemp(prefix="sa-alt-"))
+        try:
+            make_project(tmp, ["play-phone", "play-tablet-7"], slides=[
+                {"id": "01_hero", "capture": "home", "headline": "Hi", "alt": "Phone hero", "only": ["play-phone"]},
+                {"id": "01_hero", "capture": "stats", "headline": "Hi", "alt": "Tablet hero",
+                 "only": ["play-tablet-7"]},
+                {"capture": "add", "headline": "Add", "alt": "No id"}])
+            r = run("render.py", "--no-sheet", cwd=tmp)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            alt = (tmp / "store-assets" / "out" / "alt-text-en-US.md").read_text(encoding="utf-8")
+            self.assertRegex(alt, r"phone.01_hero\.jpg`: Phone hero")
+            self.assertRegex(alt, r"tablet-7.01_hero\.jpg`: Tablet hero")
+            self.assertEqual(alt.count(": No id"), 2)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class RemovedLayout(unittest.TestCase):
     def test_closing_slide_is_refused_with_a_reason(self):
         tmp = Path(tempfile.mkdtemp(prefix="sa-closing-"))

@@ -124,7 +124,7 @@ def lint_copy(cfg: dict, specs: dict) -> None:
         only = [only] if isinstance(only, str) else (only or [])
         slide_stores = {o for o in only if o in ("play", "appstore")} | {
             specs["targets"][o]["store"] for o in only if o in specs["targets"]} or stores
-        for field in ("eyebrow", "headline", "body", "bullets"):
+        for field in ("eyebrow", "headline", "body"):
             for loc, t in texts(s.get(field)):
                 items.append((f"slide {s.get('id', '?')}.{field}[{loc}]", t, slide_stores & stores))
         if "play" in slide_stores & stores:

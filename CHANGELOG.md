@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed Play alt text going to the wrong image when two slides share an id (for example, separate phone and tablet heroes), and going missing for slides without an id. Re-render to refresh `alt-text-<locale>.md`.
+- Removed the last mentions of closing-slide bullets and check circles from the config docs and copy lint.
+- Updated the pumpwise screenshots and icon in the README.
+
 ## 1.1.0
 
 - Removed the `closing` layout and `brand.check`. A config with a closing slide now stops and tells you to delete it.
